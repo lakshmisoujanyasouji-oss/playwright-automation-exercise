@@ -4,6 +4,7 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:
 jobs:
   test:
     timeout-minutes: 60
@@ -29,3 +30,30 @@ jobs:
         name: playwright-report
         path: playwright-report/
         retention-days: 30
+
+  # Publishes the latest HTML report from main to GitHub Pages
+  # (one-time setup: repo Settings → Pages → Source: GitHub Actions)
+  publish-report:
+    needs: test
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        name: playwright-report
+        path: playwright-report
+    - uses: actions/configure-pages@v5
+    - uses: actions/upload-pages-artifact@v3
+      with:
+        path: playwright-report
+    - id: deployment
+      uses: actions/deploy-pages@v4

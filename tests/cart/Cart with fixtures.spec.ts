@@ -1,12 +1,11 @@
-import { test, expect } from '../../fixtures/index';
+import { authTest as test, expect } from '../../fixtures/index';
  
 test.describe('Cart Feature', () => {
  
-    // authenticatedPage fixture handles login automatically
-    // No more beforeEach login boilerplate!
-    test.beforeEach(async ({ authenticatedPage }) => {
-        // Login is handled by authenticatedPage fixture
-        // Nothing else needed here
+    // authTest restores this worker's logged-in session (no UI login per test);
+    // the cart is emptied first because the worker's account is shared by its tests
+    test.beforeEach(async ({ loggedInUser, cartPage }) => {
+        await cartPage.clearCart();
     });
  
     // TC007 - Add product to cart
@@ -18,7 +17,7 @@ test.describe('Cart Feature', () => {
         await cartPage.expectCartHasItems();
  
         const itemCount = await cartPage.getCartItemCount();
-        expect(itemCount).toBeGreaterThan(0);
+        expect(itemCount).toBe(1);
  
         console.log(`✅ Product added to cart — ${itemCount} item(s) in cart`);
     });
@@ -30,6 +29,7 @@ test.describe('Cart Feature', () => {
  
         await cartPage.goto();
         await cartPage.expectCartHasItems();
+        await cartPage.expectProductInCart('Blue Top');
         await cartPage.expectCheckoutVisible();
  
         console.log(`✅ Cart displaying correct product details`);

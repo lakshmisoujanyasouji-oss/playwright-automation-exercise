@@ -14,6 +14,9 @@ import {
 
 test.describe('Database Tests', () => {
 
+    // Shared SQLite file: keep these tests in one worker, in order
+    test.describe.configure({ mode: 'default' });
+
     // ─── Setup & Teardown ──────────────────────────────────────────────────────
 
     test.beforeAll(() => {

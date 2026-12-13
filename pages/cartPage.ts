@@ -38,8 +38,17 @@ export class CartPage extends BasePage {
 
     // Remove product at index
     async removeProduct(index: number): Promise<void> {
+        const before = await this.cartItems.count();
         await this.removeButtons.nth(index).click();
-        await this.page.waitForTimeout(1000);
+        await expect(this.cartItems).toHaveCount(before - 1, { timeout: 10000 });
+    }
+
+    // Remove every item so a test starts from an empty cart
+    async clearCart(): Promise<void> {
+        await this.goto();
+        while (await this.removeButtons.count() > 0) {
+            await this.removeProduct(0);
+        }
     }
 
     // Proceed to checkout

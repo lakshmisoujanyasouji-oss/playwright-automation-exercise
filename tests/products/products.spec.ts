@@ -1,19 +1,13 @@
-import { test, expect } from '../../fixtures/index';
-import { ProductsPage } from "../../pages/productsPage";
+import { test } from '../../fixtures/index';
 import searchData from "../../fixtures/products.json";
-
-
 
 test.describe("Products Feature", () => {
     test.setTimeout(60000);
 
     searchData.searchTerms.forEach(term => {
-        test(`@regression TC005 - Search for product: ${term}`, async ({ page }) => {
-            const productsPage = new ProductsPage(page);
-
+        test(`@regression TC005 - Search for product: ${term}`, async ({ productsPage }) => {
             // Step 1: Navigate to products page
             await productsPage.goto();
-            test.setTimeout(60000);
 
              // Step 2: Scroll down to see more products
             await productsPage.scrollToProduct(term);

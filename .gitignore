@@ -149,3 +149,9 @@ allure-results/
 allure-report/
 test-results/junit-report.xml
 test-results/results.json
+
+# Local MCP config contains a personal token
+.vscode/mcp.json
+
+# Per-worker login sessions
+playwright/.auth/

@@ -1,34 +1,18 @@
-import { test, expect } from '../../fixtures/index';
-import { LoginPage } from '../../pages/loginPage';
-import { ProductsPage } from '../../pages/productsPage';
-import { CartPage } from '../../pages/cartPage';
-import { CheckoutPage } from '../../pages/checkoutPage';
+import { authTest as test, expect } from '../../fixtures/index';
 import { buildUser } from '../../fixtures/userFactory';
 // IUser is used internally by CheckoutPage — no need to import in spec
 
 test.describe('Checkout Feature', () => {
 
-    // Login and add product before each test
-    test.beforeEach(async ({ page }) => {
-        const loginPage = new LoginPage(page);
-        await loginPage.goto();
-        await loginPage.login(
-            process.env.TEST_EMAIL!,
-            process.env.TEST_PASSWORD!
-        );
-        await expect(page).toHaveURL('https://www.automationexercise.com/', { timeout: 30000 });
-
-        // Add a product to cart
-        const productsPage = new ProductsPage(page);
+    // Worker session restored by authTest; start from an empty cart with one product
+    test.beforeEach(async ({ loggedInUser, cartPage, productsPage }) => {
+        await cartPage.clearCart();
         await productsPage.goto();
         await productsPage.addFirstProductToCart();
     });
 
     // TC011 - Verify checkout page loads with address and order details
-    test('@regression TC011 - Verify checkout page displays address and order details', async ({ page }) => {
-        const cartPage = new CartPage(page);
-        const checkoutPage = new CheckoutPage(page);
-
+    test('@regression TC011 - Verify checkout page displays address and order details', async ({ cartPage, checkoutPage }) => {
         // Proceed to checkout
         await cartPage.goto();
         await cartPage.proceedToCheckout();
@@ -41,9 +25,7 @@ test.describe('Checkout Feature', () => {
     });
 
     // TC012 - Place order with valid payment details
-    test('@smoke @regression TC012 - Place order successfully with valid payment details', async ({ page }) => {
-        const cartPage = new CartPage(page);
-        const checkoutPage = new CheckoutPage(page);
+    test('@smoke @regression @destructive TC012 - Place order successfully with valid payment details', async ({ cartPage, checkoutPage }) => {
         const user = buildUser();
 
         // Proceed to checkout
@@ -65,10 +47,7 @@ test.describe('Checkout Feature', () => {
     });
 
     // TC013 - Verify order comment is accepted
-    test('@regression TC013 - Verify order comment field accepts text input', async ({ page }) => {
-        const cartPage = new CartPage(page);
-        const checkoutPage = new CheckoutPage(page);
-
+    test('@regression TC013 - Verify order comment field accepts text input', async ({ page, cartPage, checkoutPage }) => {
         // Proceed to checkout
         await cartPage.goto();
         await cartPage.proceedToCheckout();
@@ -84,10 +63,7 @@ test.describe('Checkout Feature', () => {
     });
 
     // TC014 - Verify place order button is visible on checkout
-    test('@regression TC014 - Verify place order button is visible on checkout page', async ({ page }) => {
-        const cartPage = new CartPage(page);
-        const checkoutPage = new CheckoutPage(page);
-
+    test('@regression TC014 - Verify place order button is visible on checkout page', async ({ cartPage, checkoutPage }) => {
         // Proceed to checkout
         await cartPage.goto();
         await cartPage.proceedToCheckout();

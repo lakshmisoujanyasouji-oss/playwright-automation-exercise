@@ -6,6 +6,7 @@ import path from 'path';
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 const isCI = !!process.env.CI;
+const browserlessTests = ['api/api.spec.ts', 'db/**'];
 
 export default defineConfig({
   testDir: './tests',
@@ -22,9 +23,10 @@ export default defineConfig({
     timeout: 15000
   },
 
-  // Run tests sequentially — safer for e-commerce flows
-  fullyParallel: false,
-  workers: 1,
+  // Tests are isolated (own accounts, own carts), so they run in parallel
+  fullyParallel: true,
+  // Kept low: the shared practice site returns "queue full"/520 errors under load
+  workers: 2,
 
   // Fail CI build if test.only is accidentally left in
   forbidOnly: isCI,
@@ -51,8 +53,8 @@ export default defineConfig({
   use: {
     baseURL: 'https://www.automationexercise.com',
 
-    // Headless in CI, headed locally for debugging
-    headless: isCI,
+    // Headless by default; use `npm run test:headed` to watch the browser
+    headless: true,
 
     // Timeouts
     navigationTimeout: 60000,
@@ -64,18 +66,39 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
 
-  projects: isCI
-    ? [
-        // Run on Chromium only in CI — add Firefox/WebKit once all tests are stable
-        {
-          name: 'chromium',
-          use: { ...devices['Desktop Chrome'] },
-        },
-      ]
-    : [
-        {
-          name: 'chromium',
-          use: { ...devices['Desktop Chrome'] },
-        },
-      ],
+  projects: [
+    // API + DB tests need no browser — run them once, not per browser
+    {
+      name: 'api-db',
+      testMatch: ['api/api.spec.ts', 'db/**/*.spec.ts'],
+    },
+    // Full UI regression on Chromium
+    {
+      name: 'chromium',
+      testIgnore: browserlessTests,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // Cross-browser and mobile: smoke tests only, never destructive ones
+    {
+      name: 'firefox',
+      testIgnore: browserlessTests,
+      grep: /@smoke/,
+      grepInvert: /@destructive/,
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      testIgnore: browserlessTests,
+      grep: /@smoke/,
+      grepInvert: /@destructive/,
+      use: { ...devices['Desktop Safari'] },
+    },
+    {
+      name: 'mobile-chrome',
+      testIgnore: browserlessTests,
+      grep: /@smoke/,
+      grepInvert: /@destructive/,
+      use: { ...devices['Pixel 7'] },
+    },
+  ],
 });

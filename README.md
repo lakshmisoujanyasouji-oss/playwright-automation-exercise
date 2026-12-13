@@ -3,9 +3,11 @@
 ![Playwright](https://img.shields.io/badge/Playwright-TypeScript-blue?logo=playwright)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?logo=typescript)
 ![Node](https://img.shields.io/badge/Node.js-18%2B-green?logo=node.js)
-[![CI](https://github.com/lakshmisoujanyasouji-oss/RDTSAutomation2026/actions/workflows/playwright.yml/badge.svg)](https://github.com/lakshmisoujanyasouji-oss/RDTSAutomation2026/actions/workflows/playwright.yml)
+[![CI](https://github.com/lakshmisoujanyasouji-oss/playwright-automation-exercise/actions/workflows/playwright.yml/badge.svg)](https://github.com/lakshmisoujanyasouji-oss/playwright-automation-exercise/actions/workflows/playwright.yml)
 ![AI](https://img.shields.io/badge/AI--Enhanced-Claude-purple?logo=anthropic)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
+
+📊 **Live test report:** [lakshmisoujanyasouji-oss.github.io/playwright-automation-exercise](https://lakshmisoujanyasouji-oss.github.io/playwright-automation-exercise/) — published from `main` by GitHub Actions
 
 ---
 
@@ -75,6 +77,8 @@ Target application: [AutomationExercise.com](https://automationexercise.com) —
 | [SQLite + better-sqlite3](https://www.sqlite.org/) | Embedded database for DB testing |
 | [Anthropic Claude](https://www.anthropic.com/) | AI-powered reporting, failure analysis & data generation |
 | [GitHub Actions](https://github.com/features/actions) | CI/CD pipeline |
+| [zod](https://zod.dev/) | API response schema (contract) validation |
+| [axe-core](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright) | Automated WCAG 2 A/AA accessibility checks |
 | [dotenv](https://www.npmjs.com/package/dotenv) | Environment variable management |
 | [ts-node](https://typestrong.org/ts-node/) | TypeScript execution for AI demo runner |
 | [Postman](https://www.postman.com/) | API collection management & manual testing |
@@ -84,11 +88,13 @@ Target application: [AutomationExercise.com](https://automationexercise.com) —
 ## 🎯 Key Features
 
 - ✅ **Page Object Model (POM)** with shared `BasePage` — OOP inheritance pattern
-- ✅ **Playwright Fixtures** — Dependency injection for all page objects
+- ✅ **Playwright Fixtures** — Dependency injection for page objects, the API client and auto-created test users
 - ✅ **Global Setup & Teardown** — Env validation, DB seeding, auto cleanup
 - ✅ **API Helper Class** — Typed HTTP wrapper with domain-specific methods
-- ✅ **UI Testing** — Auth, Products, Cart, Checkout flows (12 tests)
-- ✅ **API Testing** — REST API validation with positive and negative scenarios
+- ✅ **UI Testing** — Auth, Products, Cart, Checkout flows (15 tests)
+- ✅ **API Testing** — All 14 documented AutomationExercise APIs, incl. full account create → read → update → delete chain (15 tests)
+- ✅ **Schema Validation** — zod contracts for every API response, plus response-time limits
+- ✅ **API + UI Hybrid Testing** — Users created/deleted via API, verified through the UI
 - ✅ **API Mock Testing** — Route interception using Playwright's built-in network mocking
 - ✅ **Database Testing** — SQLite CRUD validation (10 tests)
 - ✅ **AI Executive Summary** — Post-run AI report via `onEnd()` hook
@@ -100,6 +106,13 @@ Target application: [AutomationExercise.com](https://automationexercise.com) —
 - ✅ **Multi-Reporter Setup** — HTML, JSON, JUnit, AI reporter
 - ✅ **CI/CD Pipeline** — GitHub Actions on every push/PR
 - ✅ **Retry, Trace, Screenshot & Video** on failure
+- ✅ **Log In Once per Worker** — worker-scoped account + `storageState`; no UI login per test
+- ✅ **Parallel Execution** — isolated accounts and carts make every test independent
+- ✅ **Cross-Browser & Mobile** — Chromium (full), Firefox, WebKit and Pixel 7 (smoke)
+- ✅ **Visual Regression** — `toHaveScreenshot` baselines for stable UI regions
+- ✅ **Accessibility Testing** — axe-core scans of 5 key pages with a known-issues budget
+- ✅ **Network Mocking** — intercepting the real add-to-cart call, simulating a 500 failure, ad blocking
+- ✅ **Live HTML Report** — published to GitHub Pages on every push to `main`
 - ✅ **Environment-Based Configuration** — `.env` driven credentials & config
 
 ---
@@ -133,7 +146,7 @@ RDTSAutomation2026/
 │   └── test-strategy.md             # Test strategy document
 │
 ├── fixtures/
-│   ├── index.ts                     # Custom test with injected page fixtures
+│   ├── index.ts                     # Page, auth, API (`api`) and `testUser` fixtures
 │   ├── products.json                # Product search terms (data-driven)
 │   └── userFactory.ts               # Dynamic user data generator
 │
@@ -151,22 +164,32 @@ RDTSAutomation2026/
 │
 ├── postman/                         # Postman collection files
 │
+├── schemas/
+│   └── apiSchemas.ts                # zod response schemas + expectSchema() helper
+│
 ├── tests/
+│   ├── a11y/
+│   │   └── accessibility.spec.ts    # axe-core WCAG scans
 │   ├── api/
 │   │   ├── api.spec.ts              # REST API test cases
 │   │   └── apiMock.spec.ts          # Mocked API scenarios
 │   ├── auth/
-│   │   ├── login.spec.ts
+│   │   ├── login-with-fixtures.spec.ts
 │   │   ├── logout.spec.ts
 │   │   └── signup.spec.ts
 │   ├── cart/
-│   │   └── cart.spec.ts             # Cart test cases
+│   │   └── Cart with fixtures.spec.ts  # Cart test cases
 │   ├── checkout/
 │   │   └── checkout.spec.ts         # Checkout & order test cases
 │   ├── db/
 │   │   └── db.spec.ts               # Database test cases
-│   └── products/
-│       └── products.spec.ts
+│   ├── hybrid/
+│   │   └── apiUi.spec.ts            # API setup + UI verification
+│   ├── products/
+│   │   └── products.spec.ts
+│   └── visual/
+│       ├── visual.spec.ts           # Visual regression tests
+│       └── visual.spec.ts-snapshots/  # Baseline images (per browser + OS)
 │
 ├── utils/                           # Shared helper utilities
 │   ├── apiHelper.ts                 # Typed HTTP wrapper class
@@ -184,6 +207,7 @@ RDTSAutomation2026/
 ├── .env.example                     # Environment variable template
 ├── playwright.config.ts             # Playwright configuration
 ├── tsconfig.json
+├── LICENSE
 └── README.md
 ```
 
@@ -256,9 +280,15 @@ const users   = await generateBulkUsers(5, 'Load testing scenario');
 
 ---
 
-## 🧪 Test Coverage — 32 Tests | 100% Pass Rate
+## 🧪 Test Coverage — 54 Tests, 63 Runs
 
-### ✅ UI Tests (12)
+| Project | What runs | Runs |
+|---|---|---|
+| `api-db` | API + DB tests (no browser) | 25 |
+| `chromium` | All UI, mock, hybrid, visual and accessibility tests | 29 |
+| `firefox` / `webkit` / `mobile-chrome` | `@smoke` UI tests, excluding `@destructive` | 3 each |
+
+### ✅ UI Tests (15)
 
 | # | Test Case | Module | Status |
 |---|---|---|---|
@@ -272,11 +302,11 @@ const users   = await generateBulkUsers(5, 'Load testing scenario');
 | TC009 | Remove product from cart and verify empty | Cart | ✅ |
 | TC010 | Verify checkout button visible with items | Cart | ✅ |
 | TC011 | Verify checkout page displays address & order | Checkout | ✅ |
-| TC012 | Place order successfully with valid payment | Checkout | ✅ |
+| TC012 | Place order successfully with valid payment (`@destructive`) | Checkout | ✅ |
 | TC013 | Verify order comment field accepts input | Checkout | ✅ |
 | TC014 | Verify place order button visible | Checkout | ✅ |
 
-### 🔌 API Tests (7)
+### 🔌 API & Mock Tests (18)
 
 | # | Test Case | Module | Status |
 |---|---|---|---|
@@ -286,7 +316,38 @@ const users   = await generateBulkUsers(5, 'Load testing scenario');
 | TC-API004 | POST Verify Login — valid credentials | API | ✅ |
 | TC-API005 | POST Verify Login — invalid credentials | API | ✅ |
 | TC-API006 | DELETE Verify Login (405 validation) | API | ✅ |
-| TC-MOCK001 | Mocked API response via route interception | API Mock | ✅ |
+| TC-API007 | GET All Brands List (schema validated) | API | ✅ |
+| TC-API008 | PUT All Brands List (405 validation) | API | ✅ |
+| TC-API009 | POST Search Product without parameter (400) | API — data-driven | ✅ |
+| TC-API010 | POST Verify Login without email (400) | API — data-driven | ✅ |
+| TC-API011 | POST Create Account + duplicate email rejected | API | ✅ |
+| TC-API012 | GET User Detail By Email matches created account | API | ✅ |
+| TC-API013 | PUT Update Account persists changes | API | ✅ |
+| TC-API014 | DELETE Account — user no longer found or able to log in | API | ✅ |
+| TC-API015 | POST Verify Login — real user, wrong password (404) | API | ✅ |
+| TC-MOCK001 | Add to cart sends the expected `/add_to_cart/<id>` request | API Mock | ✅ |
+| TC-MOCK002 | Add-to-cart API returns 500 → cart stays empty | API Mock | ✅ |
+| TC-MOCK003 | Mocked products API response is served to the browser | API Mock | ✅ |
+
+### 🔀 API + UI Hybrid Tests (2)
+
+| # | Test Case | Module | Status |
+|---|---|---|---|
+| TC-HYB001 | User created via API logs in through the UI | Hybrid | ✅ |
+| TC-HYB002 | User deleted via API cannot log in through the UI | Hybrid | ✅ |
+
+### 👁️ Visual Regression Tests (4)
+
+| # | Test Case | Module | Status |
+|---|---|---|---|
+| TC-VIS001 | Login form matches baseline | Visual | ✅ |
+| TC-VIS002 | Signup form matches baseline | Visual | ✅ |
+| TC-VIS003 | Header navigation matches baseline | Visual | ✅ |
+| TC-VIS004 | Brands sidebar matches baseline | Visual | ✅ |
+
+### ♿ Accessibility Tests (5)
+
+axe-core scans Home, Login/Signup, Products, Cart and Contact Us against WCAG 2 A/AA (TC-A11Y001–005). Known site defects (`button-name`, `color-contrast`, `link-name`, `label`) are listed in the spec; any **new** serious or critical violation fails the test, and the full axe report is attached to each test in the HTML report.
 
 ### 🗄️ Database Tests (10)
 
@@ -336,6 +397,18 @@ test('add to cart', async ({ cartPage, productsPage }) => {
 });
 ```
 
+**API fixtures** — `api` injects a typed `ApiHelper`; `testUser` creates a fresh account through the API before the test and deletes it afterwards, so every test is isolated and leaves no data behind:
+
+```typescript
+testUser: async ({ api }, use) => {
+    const user = buildUser() as RegisteredUser;
+    const created = await api.createAccount(user);
+    expect(created.body.responseCode).toBe(201);
+    await use(user);                                   // test runs here
+    await api.deleteAccount(user.email, user.password); // teardown
+},
+```
+
 ### 2. BasePage Pattern — OOP Inheritance
 
 All page classes extend `BasePage` — demonstrating all 4 OOP principles:
@@ -374,23 +447,23 @@ export class ApiHelper {
     async searchProduct(term: string): Promise<ApiResponse<ProductsResponse>> { ... }
 }
 
-// In tests — clean, typed, no noise
-test('TC-API001', async ({ request }) => {
-    const api = new ApiHelper(request);
+// In tests — clean, typed, no noise (api comes from a fixture)
+test('TC-API001', async ({ api }) => {
     const response = await api.getAllProducts();
-    expect(response.body.products.length).toBeGreaterThan(0);
+    expectSchema(ProductsListSchema, response.body);
+    expect(response.durationMs).toBeLessThan(MAX_RESPONSE_MS);
 });
 ```
 
 ### 4. Global Setup & Teardown
 
 ```
-// global-setup.ts — runs ONCE before all 32 tests
+// global-setup.ts — runs ONCE before all tests
 ✅ Verify TEST_EMAIL, TEST_PASSWORD, CLAUDE_API_KEY exist
 ✅ Initialize SQLite database and seed test data
 ✅ Log test run start time & environment info
 
-// global-teardown.ts — runs ONCE after all 32 tests
+// global-teardown.ts — runs ONCE after all tests
 ✅ Clean up test users from database automatically
 ✅ Close database connection properly
 ✅ Log test run completion time
@@ -409,6 +482,47 @@ searchData.searchTerms.forEach(term => {
 });
 ```
 
+### 6. Log In Once per Worker (storageState)
+
+Each parallel worker creates its own account through the API, logs in once and saves the session. Logged-in tests (`authTest`) restore that session instead of logging in through the UI, and empty the cart first:
+
+```typescript
+workerStorageState: [async ({ browser, workerUser }, use, workerInfo) => {
+    // log in once in a fresh context, save cookies to playwright/.auth/worker-N.json
+}, { scope: 'worker' }],
+
+export const authTest = test.extend({
+    storageState: ({ workerStorageState }, use) => use(workerStorageState),
+});
+```
+
+Tests that end the session (logout) keep using the UI-login `authenticatedPage` fixture so they never invalidate a shared session.
+
+### 7. Schema (Contract) Validation
+
+Every API response is checked against a zod schema in `schemas/apiSchemas.ts`. A missing field or a changed type fails the test even when the status code is still 200:
+
+```typescript
+export const BrandsListSchema = z.object({
+    responseCode: z.literal(200),
+    brands: z.array(z.object({ id: z.number(), brand: z.string().min(1) })).min(1),
+});
+
+expectSchema(BrandsListSchema, response.body); // readable error per failing field
+```
+
+### 8. API + UI Hybrid Tests
+
+Test data is created through the API (fast and reliable) and the behaviour is verified through the UI:
+
+```typescript
+test('TC-HYB001', async ({ testUser, loginPage, page }) => {
+    await loginPage.goto();
+    await loginPage.login(testUser.email, testUser.password);
+    await expect(page.getByText(`Logged in as ${testUser.name}`)).toBeVisible();
+});
+```
+
 ---
 
 ## ⚙️ Setup & Installation
@@ -423,8 +537,8 @@ searchData.searchTerms.forEach(term => {
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/lakshmisoujanyasouji-oss/RDTSAutomation2026.git
-cd RDTSAutomation2026
+git clone https://github.com/lakshmisoujanyasouji-oss/playwright-automation-exercise.git
+cd playwright-automation-exercise
 
 # 2. Install dependencies
 npm install
@@ -455,7 +569,12 @@ npm test
 # Run by module
 npm run test:ui
 npm run test:api
+npm run test:hybrid
 npm run test:mock
+npm run test:visual          # update baselines: npm run test:visual:update
+npm run test:a11y
+npm run test:cross-browser   # Firefox, WebKit, mobile Chrome
+npm run test:safe            # everything except @destructive (e.g. placing a real order)
 npm run test:db
 
 # Run by tags
@@ -478,13 +597,20 @@ npm run report
 
 This framework uses a **multi-reporter setup**:
 
-| Reporter | Output | Purpose |
-|---|---|---|
-| `html` | `playwright-report/` | Interactive visual report with trace viewer |
-| `json` | `test-results/results.json` | Machine-readable results |
-| `junit` | `test-results/junit-report.xml` | CI tool integration |
-| `github` | GitHub PR annotations | CI failure visibility |
-| `ai` | `test-results/ai-summary.json` | AI Executive Summary |
+| Reporter | Output | Runs | Purpose |
+|---|---|---|---|
+| `html` | `playwright-report/index.html` | Local + CI | Interactive visual report with trace viewer |
+| `list` | Console | Local | Live progress while tests run |
+| `json` | `test-results/results.json` | Local + CI | Machine-readable results |
+| `junit` | `test-results/junit-report.xml` | CI | CI tool integration |
+| `github` | GitHub PR annotations | CI | CI failure visibility |
+| `ai` | `test-results/ai-summary.json` | Local + CI | AI Executive Summary + per-failure root cause |
+
+**What the HTML report shows**
+- Pass / fail / flaky status and duration for every test, filterable by tag (`@smoke`, `@api`, `@hybrid` …)
+- Each test's steps, assertions and console output
+- On failure: screenshot, video and (on retry) a full Playwright trace — open it with `npx playwright show-trace <trace.zip>`
+- In CI the report is uploaded as the `playwright-report` build artifact (kept 30 days)
 
 ```bash
 # View interactive HTML report
@@ -552,7 +678,15 @@ The HTML report includes execution summary, screenshots on failure, trace viewer
 - [x] Global Setup & Teardown
 - [x] Multi-reporter setup (HTML, JSON, JUnit, AI)
 - [x] utils/index.ts & ai/index.ts barrel exports
-- [ ] Visual regression testing
+- [x] API & test-user fixtures with automatic cleanup
+- [x] Full API coverage (all 14 documented endpoints) with schema validation
+- [x] API + UI hybrid tests
+- [x] Visual regression testing
+- [x] Accessibility testing (axe-core)
+- [x] Cross-browser + mobile projects, parallel workers
+- [x] Log in once per worker (storageState)
+- [x] HTML report published to GitHub Pages
+- [ ] Linux visual baselines for CI (visual tests are skipped in CI until added)
 
 ---
 

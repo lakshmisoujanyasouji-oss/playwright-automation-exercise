@@ -11,8 +11,14 @@
     "test:headed": "npx playwright test --headed",
     "test:smoke": "npx playwright test --grep @smoke",
     "test:regression": "npx playwright test --grep @regression",
-    "test:ui": "npx playwright test tests/auth/ tests/products/",
+    "test:ui": "npx playwright test tests/auth/ tests/products/ tests/cart/ tests/checkout/",
     "test:api": "npx playwright test tests/api/api.spec.ts",
+    "test:hybrid": "npx playwright test tests/hybrid/",
+    "test:visual": "npx playwright test tests/visual/ --project=chromium",
+    "test:visual:update": "npx playwright test tests/visual/ --project=chromium --update-snapshots",
+    "test:a11y": "npx playwright test tests/a11y/ --project=chromium",
+    "test:cross-browser": "npx playwright test --project=firefox --project=webkit --project=mobile-chrome",
+    "test:safe": "npx playwright test --grep-invert @destructive",
     "test:db": "npx playwright test tests/db/",
     "test:mock": "npx playwright test tests/api/apiMock.spec.ts",
     "test:debug": "npx playwright test --debug",
@@ -40,11 +46,16 @@
     "dotenv": "^17.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.58.2",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^25.3.3",
     "allure-playwright": "^3.7.1",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "zod": "^3.25.76"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.6.2": true
   }
 }

@@ -33,9 +33,13 @@ export class ProductsPage extends BasePage {
     }
 
     // Verify search results are visible
+    // (the site also matches by category, so not every name contains the term)
     async expectResultsVisible(term: string): Promise<void> {
-        const count = await this.productResults.count();
-        expect(count).toBeGreaterThan(0);
+        await expect(this.page.locator('h2.title', { hasText: 'Searched Products' })).toBeVisible();
+        const names = await this.productResults.allInnerTexts();
+        expect(names.length).toBeGreaterThan(0);
+        expect(names.some(name => name.toLowerCase().includes(term.toLowerCase())),
+            `No result name contains "${term}": ${names.join(', ')}`).toBe(true);
     }
 
     // Scroll down to load more products

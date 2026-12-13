@@ -1,5 +1,4 @@
 import { test, expect } from '../../fixtures/index';
-import { LoginPage } from '../../pages/loginPage';
  
 test.describe('Login Feature', () => {
  

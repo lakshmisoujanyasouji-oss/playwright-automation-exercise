@@ -1,16 +1,10 @@
 import { test, expect } from '../../fixtures/index';
-import { SignupPage } from "../../pages/signupPage";
-import { AccountPage } from "../../pages/accountPage";
-import { LoginPage } from "../../pages/loginPage";
 import { buildUser } from "../../fixtures/userFactory";
 
 test.describe("Signup Feature", () => {
   // TC003 - regression only (long running test)
-  test("@regression TC003 - User can register, delete account and verify deletion", async ({ page }) => {
+  test("@regression TC003 - User can register, delete account and verify deletion", async ({ page, signupPage, accountPage, loginPage }) => {
 
-    const signupPage = new SignupPage(page);
-    const accountPage = new AccountPage(page);
-    const loginPage = new LoginPage(page);
     const user = buildUser();
 
     // Step 1: Navigate to signup page

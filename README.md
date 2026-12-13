@@ -104,7 +104,7 @@ Target application: [AutomationExercise.com](https://automationexercise.com) —
 - ✅ **Data-Driven Testing** — JSON fixtures + dynamic `userFactory`
 - ✅ **TypeScript Interfaces** — Type-safe test data contracts
 - ✅ **Multi-Reporter Setup** — HTML, JSON, JUnit, AI reporter
-- ✅ **CI/CD Pipeline** — GitHub Actions on every push/PR
+- ✅ **CI/CD Pipeline** — GitHub Actions on every push/PR, running on a self-hosted Windows runner
 - ✅ **Retry, Trace, Screenshot & Video** on failure
 - ✅ **Log In Once per Worker** — worker-scoped account + `storageState`; no UI login per test
 - ✅ **Parallel Execution** — isolated accounts and carts make every test independent
@@ -622,39 +622,51 @@ npm run report:json
 
 ---
 
-## 🔄 CI/CD — GitHub Actions
+## 🔄 CI/CD — GitHub Actions on a Self-Hosted Runner
 
-Tests run automatically on every `push` and `pull_request` to `main`.
+Tests run automatically on every `push` and `pull_request` to `main`, and on demand via **Run workflow**.
+
+| Job | Runs on | What it does |
+|---|---|---|
+| `test` | Self-hosted Windows runner (`rdts-laptop`, labels `self-hosted, Windows, X64, rdts`) | Node 24, `npm ci`, installs browsers, runs all 63 project runs, uploads the `playwright-report` artifact |
+| `publish-report` | GitHub-hosted `ubuntu-24.04` | On `main` only: deploys the HTML report to [GitHub Pages](https://lakshmisoujanyasouji-oss.github.io/playwright-automation-exercise/) |
+
+**Why a self-hosted runner?** automationexercise.com returns **403 Forbidden** to GitHub-hosted runner IPs, so pages and API calls come back empty there. Running the `test` job on the maintainer's machine gives a real, full-suite result.
+
+**Trade-offs and safeguards**
+- The runner machine must be powered on and logged in; until then, jobs wait in the queue.
+- Pull requests from forks never run on the self-hosted runner (job-level `if` guard), so untrusted code can't execute on the machine.
+- Visual baselines are Windows (`*-chromium-win32.png`), which matches the runner, so visual tests run in CI.
+- Node is pinned to 24 because `better-sqlite3` has no prebuilt binary for newer versions.
 
 ```yaml
-name: Playwright Tests
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
 jobs:
   test:
-    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    timeout-minutes: 60
+    runs-on: [self-hosted, Windows, X64, rdts]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: 24
       - run: npm ci
       - run: npx playwright install --with-deps
       - run: npx playwright test
-        env:
-          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
-          TEST_EMAIL: ${{ secrets.TEST_EMAIL }}
-          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: playwright-report
           path: playwright-report/
           retention-days: 30
+
+  publish-report:
+    needs: test
+    runs-on: ubuntu-24.04
+    # download-artifact → configure-pages → upload-pages-artifact → deploy-pages
 ```
+
+**Setting up the runner** (one-time): repo **Settings → Actions → Runners → New self-hosted runner**, choose Windows x64, follow the download/`config.cmd` steps, and add the label `rdts`. Start it with `run.cmd` (or a Startup-folder script to start it at log-in).
 
 ---
 
@@ -686,7 +698,7 @@ The HTML report includes execution summary, screenshots on failure, trace viewer
 - [x] Cross-browser + mobile projects, parallel workers
 - [x] Log in once per worker (storageState)
 - [x] HTML report published to GitHub Pages
-- [ ] Linux visual baselines for CI (visual tests are skipped in CI until added)
+- [x] Self-hosted Windows CI runner (full suite + visual tests in CI)
 
 ---
 

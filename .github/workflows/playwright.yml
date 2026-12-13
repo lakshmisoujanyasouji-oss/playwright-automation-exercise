@@ -7,8 +7,11 @@ on:
   workflow_dispatch:
 jobs:
   test:
+    # Runs on a self-hosted runner on the maintainer's laptop: automationexercise.com
+    # returns 403 to GitHub-hosted runners. Fork PRs never run on it.
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     timeout-minutes: 60
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Windows, X64, rdts]
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
